@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Village Water Guardian - TBD Management Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #87CEEB, #98D8E8);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 1000px;
+            width: 95%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2C5530;
+            margin-bottom: 10px;
+            font-size: 2.3rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #636e72;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+
+        .village-info {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .village-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .village-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .water-system {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .system-title {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #2C5530;
+        }
+
+        .water-flow {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 20px 0;
+        }
+
+        .component {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            position: relative;
+            min-width: 150px;
+        }
+
+        .pump-house {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            color: white;
+        }
+
+        .tbd-device {
+            background: linear-gradient(135deg, #00b894, #00cec9);
+            color: white;
+            border: 3px solid #ffeaa7;
+        }
+
+        .overhead-tank {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+        }
+
+        .households {
+            background: linear-gradient(135deg, #fd79a8, #fdcb6e);
+            color: white;
+        }
+
+        .pipe {
+            flex-grow: 1;
+            height: 15px;
+            background: linear-gradient(90deg, #ddd, #bbb);
+            border-radius: 8px;
+            margin: 0 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .water-flow-animation {
+            height: 100%;
+            background: linear-gradient(90deg, #74b9ff, #00cec9);
+            border-radius: 8px;
+            width: 100%;
+            animation: waterFlow 2s infinite;
+        }
+
+        @keyframes waterFlow {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(0%); }
+        }
+
+        .component-value {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .component-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .tbd-controls {
+            background: #fff3cd;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .control-section {
+            margin-bottom: 20px;
+        }
+
+        .control-section h4 {
+            color: #2C5530;
+            margin-bottom: 10px;
+        }
+
+        .tablet-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .info-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+        }
+
+        .info-card.critical {
+            border-color: #e74c3c;
+            background: #fadbd8;
+        }
+
+        .info-card.warning {
+            border-color: #f39c12;
+            background: #fef5e7;
+        }
+
+        .info-card.good {
+            border-color: #27ae60;
+            background: #d5f4e6;
+        }
+
+        .tablet-display {
+            background: linear-gradient(135deg, #fd79a8, #e84393);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .tablet-count {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .quality-indicators {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .quality-card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .quality-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        .quality-excellent { color: #27ae60; }
+        .quality-good { color: #f39c12; }
+        .quality-poor { color: #e74c3c; }
+
+        .village-feedback {
+            background: #e8f5e8;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .feedback-title {
+            font-weight: bold;
+            color: #2C5530;
+            margin-bottom: 10px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00b894, #00a085);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffeaa7;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .maintenance-panel {
+            background: #f1f3f4;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .maintenance-panel.active {
+            display: block;
+        }
+
+        .day-night {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2rem;
+        }
+
+        .instructions {
+            background: #e8f4fd;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 0.9rem;
+        }
+
+        .instructions h4 {
+            color: #2C5530;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="day-night" id="day-night">☀️</div>
+        
+        <h1>🏘️ Village Water Guardian</h1>
+        <p class="subtitle">Manage the Tablet Based Doser for safe drinking water in rural India</p>
+
+        <div class="instructions">
+            <h4>🎯 How to Play:</h4>
+            <p><strong>Goal:</strong> Keep villagers happy with safe, well-chlorinated water. <strong>Key Rules:</strong> Use TBD-T device for pumps below 7.5HP, TBD-Z for 7.5HP+. Keep tablets between 3-5 for optimal taste. Monitor daily and maintain equipment!</p>
+        </div>
+
+        <div class="village-info">
+            <div class="village-name">📍 Village: Ramapuram</div>
+            <p>Ensuring clean water for our community through smart chlorination</p>
+            
+            <div class="village-stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="day-counter">1</div>
+                    <div class="stat-label">Day</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">85</div>
+                    <div class="stat-label">Households</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">340</div>
+                    <div class="stat-label">Villagers</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="satisfaction">😊 85%</div>
+                    <div class="stat-label">Satisfaction</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="budget">₹5,000</div>
+                    <div class="stat-label">Budget</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="water-system">
+            <h3 class="system-title">💧 Village Water Supply System</h3>
+            
+            <div class="water-flow">
+                <div class="component pump-house">
+                    <div class="component-value">⚡ <span id="pump-power">5.0</span> HP</div>
+                    <div class="component-label">Pump House</div>
+                    <div class="component-value" id="pump-status">Running</div>
+                </div>
+                
+                <div class="pipe">
+                    <div class="water-flow-animation"></div>
+                </div>
+                
+                <div class="component tbd-device">
+                    <div class="component-value">🧪 TBD-<span id="device-type">T</span></div>
+                    <div class="component-label">Chlorination Device</div>
+                    <div class="component-value" id="tbd-status">Active</div>
+                </div>
+                
+                <div class="pipe">
+                    <div class="water-flow-animation"></div>
+                </div>
+                
+                <div class="component overhead-tank">
+                    <div class="component-value" id="tank-level">75%</div>
+                    <div class="component-label">Overhead Tank</div>
+                    <div class="component-value">10,000L</div>
+                </div>
+                
+                <div class="pipe">
+                    <div class="water-flow-animation"></div>
+                </div>
+                
+                <div class="component households">
+                    <div class="component-value">🏘️ 85</div>
+                    <div class="component-label">Households</div>
+                    <div class="component-value">Connected</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tbd-controls">
+            <h4>🎛️ TBD Device Management</h4>
+            
+            <div class="tablet-display">
+                <div>Current Chlorine Tablets</div>
+                <div class="tablet-count" id="tablet-count">5</div>
+                <div>tablets remaining</div>
+            </div>
+            
+            <div class="tablet-info">
+                <div class="info-card" id="dissolution-rate">
+                    <strong>Dissolution Rate</strong>
+                    <div class="component-value" id="dissolution-value">Normal</div>
+                </div>
+                <div class="info-card" id="flow-rate">
+                    <strong>Water Flow Rate</strong>
+                    <div class="component-value" id="flow-value">850 L/hr</div>
+                </div>
+                <div class="info-card" id="contact-time">
+                    <strong>Contact Time</strong>
+                    <div class="component-value" id="contact-value">12 mins</div>
+                </div>
+                <div class="info-card" id="device-compatibility">
+                    <strong>Device Match</strong>
+                    <div class="component-value" id="device-match">Perfect</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="quality-indicators">
+            <div class="quality-card">
+                <div class="component-label">Chlorine Level</div>
+                <div class="quality-value quality-good" id="chlorine-level">0.8 ppm</div>
+            </div>
+            <div class="quality-card">
+                <div class="component-label">Water Quality</div>
+                <div class="quality-value quality-excellent" id="water-quality">Excellent</div>
+            </div>
+            <div class="quality-card">
+                <div class="component-label">pH Level</div>
+                <div class="quality-value quality-good" id="ph-level">7.2</div>
+            </div>
+            <div class="quality-card">
+                <div class="component-label">Turbidity</div>
+                <div class="quality-value quality-excellent" id="turbidity">0.5 NTU</div>
+            </div>
+        </div>
+
+        <div class="village-feedback">
+            <div class="feedback-title">🗣️ Village Feedback:</div>
+            <div id="village-feedback">The water tastes fresh and clean today. Thank you for maintaining our water system!</div>
+        </div>
+
+        <div class="maintenance-panel" id="maintenance-panel">
+            <h4>🔧 Maintenance Options</h4>
+            <div class="tablet-info">
+                <div class="info-card">
+                    <strong>Clean Device</strong>
+                    <p>Remove buildup and debris</p>
+                    <button class="btn btn-secondary" onclick="performMaintenance('clean')">Clean (₹200)</button>
+                </div>
+                <div class="info-card">
+                    <strong>Check Cage</strong>
+                    <p>Inspect security cage</p>
+                    <button class="btn btn-secondary" onclick="performMaintenance('cage')">Inspect (₹100)</button>
+                </div>
+                <div class="info-card">
+                    <strong>Calibrate Flow</strong>
+                    <p>Adjust dissolution rate</p>
+                    <button class="btn btn-secondary" onclick="performMaintenance('calibrate')">Calibrate (₹300)</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="alerts"></div>
+
+        <div class="buttons">
+            <button class="btn btn-primary" onclick="addTablets()" id="add-tablets-btn">
+                💊 Add Tablets (₹150)
+            </button>
+            <button class="btn btn-secondary" onclick="changePumpPower()">
+                ⚡ Change Pump
+            </button>
+            <button class="btn btn-secondary" onclick="changeDevice()">
+                🔄 Change TBD Device (₹8,000)
+            </button>
+            <button class="btn btn-secondary" onclick="toggleMaintenance()">
+                🔧 Maintenance
+            </button>
+            <button class="btn btn-secondary" onclick="checkWaterQuality()">
+                🧪 Test Water (₹100)
+            </button>
+            <button class="btn btn-primary" onclick="advanceDay()">
+                ⏭️ Next Day
+            </button>
+            <button class="btn btn-danger" onclick="resetGame()">
+                🔄 Reset Game
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let gameState = {
+            day: 1,
+            tablets: 5,
+            chlorineLevel: 0.8,
+            waterQuality: 'Excellent',
+            satisfaction: 85,
+            budget: 5000,
+            tankLevel: 75,
+            pumpPower: 5.0,
+            flowRate: 850,
+            deviceType: 'T',
+            maintenance: {
+                cleanliness: 80,
+                calibration: 90,
+                cageCondition: 95
+            },
+            issues: [],
+            villagerComplaints: 0
+        };
+
+        const feedbackMessages = {
+            excellent: [
+                "The water tastes fresh and clean today. Thank you for maintaining our water system!",
+                "Our children are healthier since the TBD device was installed.",
+                "The chlorine taste is just right - not too strong, not too weak.",
+                "Water-borne diseases have reduced significantly in our village."
+            ],
+            good: [
+                "Water is good, but sometimes the chlorine taste is a bit strong.",
+                "Overall satisfied with the water quality.",
+                "The water is safe, though taste could be better.",
+                "Good water supply, keep up the maintenance."
+            ],
+            poor: [
+                "The water has a strange taste today. Is something wrong?",
+                "Children are complaining about the water taste.",
+                "We're worried about water safety. Please check the system.",
+                "Some families are boiling water before drinking."
+            ],
+            critical: [
+                "Multiple families reported stomach issues after drinking water.",
+                "The water has no chlorine smell - is the device working?",
+                "We demand immediate action to fix the water quality!",
+                "Some households have stopped using tap water."
+            ],
+            overChlorinated: [
+                "The water smells too much like bleach! Please reduce the chlorine.",
+                "Children refuse to drink the water because of the strong chemical taste.",
+                "The chlorine smell is overwhelming - we can't use this water for cooking.",
+                "Many families are buying bottled water because of the terrible taste.",
+                "Please fix this! The water tastes like swimming pool water.",
+                "Our tea and food taste horrible when made with this over-chlorinated water."
+            ]
+        };
+
+        function updateDisplay() {
+            document.getElementById('day-counter').textContent = gameState.day;
+            document.getElementById('tablet-count').textContent = gameState.tablets;
+            document.getElementById('tank-level').textContent = gameState.tankLevel + '%';
+            document.getElementById('flow-value').textContent = gameState.flowRate + ' L/hr';
+            document.getElementById('satisfaction').textContent = getSatisfactionEmoji() + ' ' + gameState.satisfaction + '%';
+            document.getElementById('pump-power').textContent = gameState.pumpPower.toFixed(1);
+            document.getElementById('device-type').textContent = gameState.deviceType;
+            document.getElementById('budget').textContent = '₹' + gameState.budget.toLocaleString();
+            
+            updateWaterQuality();
+            updateSystemStatus();
+            updateDeviceCompatibility();
+            updateDayNight();
+        }
+
+        function getSatisfactionEmoji() {
+            if (gameState.satisfaction >= 80) return '😊';
+            if (gameState.satisfaction >= 60) return '😐';
+            if (gameState.satisfaction >= 40) return '😕';
+            return '😠';
+        }
+
+        function updateDeviceCompatibility() {
+            const requiredDevice = gameState.pumpPower >= 7.5 ? 'Z' : 'T';
+            const isCompatible = gameState.deviceType === requiredDevice;
+            
+            let matchStatus = 'Perfect';
+            let matchClass = 'good';
+            
+            if (!isCompatible) {
+                if (gameState.pumpPower >= 7.5 && gameState.deviceType === 'T') {
+                    matchStatus = 'Under-rated';
+                    matchClass = 'critical';
+                } else if (gameState.pumpPower < 7.5 && gameState.deviceType === 'Z') {
+                    matchStatus = 'Over-rated';
+                    matchClass = 'warning';
+                }
+            }
+            
+            document.getElementById('device-match').textContent = matchStatus;
+            document.getElementById('device-compatibility').className = 'info-card ' + matchClass;
+            
+            return isCompatible;
+        }
+
+        function updateWaterQuality() {
+            let quality = 'Excellent';
+            let chlorineClass = 'quality-excellent';
+            
+            const isDeviceCompatible = updateDeviceCompatibility();
+            
+            let effectiveChlorine = gameState.chlorineLevel;
+            
+            if (!isDeviceCompatible) {
+                if (gameState.pumpPower >= 7.5 && gameState.deviceType === 'T') {
+                    effectiveChlorine *= 0.6;
+                } else if (gameState.pumpPower < 7.5 && gameState.deviceType === 'Z') {
+                    effectiveChlorine *= 1.4;
+                }
+            }
+            
+            if (gameState.tablets >= 6) {
+                effectiveChlorine = effectiveChlorine * (1 + (gameState.tablets - 5) * 0.3);
+            }
+            
+            if (effectiveChlorine < 0.3) {
+                quality = 'Poor - Low Chlorine';
+                chlorineClass = 'quality-poor';
+            } else if (effectiveChlorine > 2.0 || gameState.tablets >= 6) {
+                quality = 'Poor - High Chlorine';
+                chlorineClass = 'quality-poor';
+            } else if (effectiveChlorine < 0.5 || effectiveChlorine > 1.5) {
+                quality = 'Fair';
+                chlorineClass = 'quality-good';
+            }
+            
+            if (!isDeviceCompatible) {
+                if (gameState.pumpPower >= 7.5 && gameState.deviceType === 'T') {
+                    quality = 'Poor - Inadequate Mixing';
+                    chlorineClass = 'quality-poor';
+                }
+            }
+            
+            if (gameState.maintenance.cleanliness < 50) {
+                quality = 'Poor - Needs Cleaning';
+                chlorineClass = 'quality-poor';
+            }
+            
+            gameState.waterQuality = quality;
+            document.getElementById('water-quality').textContent = quality;
+            document.getElementById('chlorine-level').className = 'quality-value ' + chlorineClass;
+            document.getElementById('water-quality').className = 'quality-value ' + chlorineClass;
+            
+            document.getElementById('chlorine-level').textContent = effectiveChlorine.toFixed(1) + ' ppm';
+        }
+
+        function updateSystemStatus() {
+            let dissolutionStatus = 'Normal';
+            let dissolutionClass = 'good';
+            
+            if (gameState.tablets === 0) {
+                dissolutionStatus = 'No Tablets';
+                dissolutionClass = 'critical';
+            } else if (gameState.tablets < 3) {
+                dissolutionStatus = 'Low Stock';
+                dissolutionClass = 'warning';
+            } else if (gameState.tablets >= 6) {
+                dissolutionStatus = 'Over-dosed';
+                dissolutionClass = 'critical';
+            }
+            
+            document.getElementById('dissolution-value').textContent = dissolutionStatus;
+            document.getElementById('dissolution-rate').className = 'info-card ' + dissolutionClass;
+            
+            const contactTime = Math.floor(12 + (gameState.maintenance.calibration - 90) * 0.1);
+            document.getElementById('contact-value').textContent = contactTime + ' mins';
+            
+            let tbdStatus = 'Active';
+            if (gameState.tablets === 0) tbdStatus = 'Empty';
+            else if (gameState.tablets >= 6) tbdStatus = 'Over-dosed';
+            if (gameState.maintenance.cleanliness < 30) tbdStatus = 'Blocked';
+            
+            document.getElementById('tbd-status').textContent = tbdStatus;
+        }
+
+        function updateDayNight() {
+            const hour = (gameState.day * 6) % 24;
+            const dayNightIcon = document.getElementById('day-night');
+            
+            if (hour >= 6 && hour < 18) {
+                dayNightIcon.textContent = '☀️';
+            } else {
+                dayNightIcon.textContent = '🌙';
+            }
+        }
+
+        function addTablets() {
+            if (gameState.budget < 150) {
+                showAlert('⚠️ Insufficient budget for tablets! Need ₹150', 'danger');
+                return;
+            }
+            
+            if (gameState.tablets >= 10) {
+                showAlert('📦 Device is already full! Maximum 10 tablets', 'warning');
+                return;
+            }
+            
+            const tabletsToAdd = Math.min(3, 10 - gameState.tablets);
+            gameState.tablets += tabletsToAdd;
+            gameState.budget -= 150;
+            
+            if (gameState.tablets >= 6) {
+                showAlert(`⚠️ Added ${tabletsToAdd} tablets. WARNING: High tablet count may cause taste/smell complaints!`, 'warning');
+            } else {
+                showAlert(`💊 Added ${tabletsToAdd} chlorine tablets successfully!`, 'success');
+            }
+            
+            updateDisplay();
+        }
+
+        function changePumpPower() {
+            const options = [3.0, 5.0, 7.5, 10.0];
+            const currentIndex = options.indexOf(gameState.pumpPower);
+            const nextIndex = (currentIndex + 1) % options.length;
+            
+            gameState.pumpPower = options[nextIndex];
+            gameState.flowRate = Math.floor(gameState.pumpPower * 170);
+            
+            const requiredDevice = gameState.pumpPower >= 7.5 ? 'Z' : 'T';
+            const deviceMessage = gameState.deviceType === requiredDevice ? 
+                'Device compatibility maintained' : 
+                `Warning: ${gameState.pumpPower}HP pump requires TBD-${requiredDevice} device!`;
+            
+            showAlert(`⚡ Pump changed to ${gameState.pumpPower}HP. ${deviceMessage}`, 
+                     gameState.deviceType === requiredDevice ? 'success' : 'warning');
+            
+            updateDisplay();
+        }
+
+        function changeDevice() {
+            const cost = 8000;
+            if (gameState.budget < cost) {
+                showAlert(`⚠️ Device replacement costs ₹${cost}! Current budget: ₹${gameState.budget}`, 'danger');
+                return;
+            }
+            
+            gameState.deviceType = gameState.deviceType === 'T' ? 'Z' : 'T';
+            gameState.budget -= cost;
+            
+            const requiredDevice = gameState.pumpPower >= 7.5 ? 'Z' : 'T';
+            const isCorrect = gameState.deviceType === requiredDevice;
+            
+            showAlert(`🔄 TBD device changed to TBD-${gameState.deviceType} (₹${cost}). ${isCorrect ? 'Perfect match!' : 'Mismatch detected!'}`, 
+                     isCorrect ? 'success' : 'warning');
+            
+            updateDisplay();
+        }
+
+        function performMaintenance(type) {
+            const costs = { clean: 200, cage: 100, calibrate: 300 };
+            const cost = costs[type];
+            
+            if (gameState.budget < cost) {
+                showAlert(`⚠️ Insufficient budget! Need ₹${cost}`, 'danger');
+                return;
+            }
+            
+            gameState.budget -= cost;
+            
+            switch(type) {
+                case 'clean':
+                    gameState.maintenance.cleanliness = Math.min(100, gameState.maintenance.cleanliness + 30);
+                    showAlert('🧽 TBD device cleaned! Improved water flow', 'success');
+                    break;
+                case 'cage':
+                    gameState.maintenance.cageCondition = Math.min(100, gameState.maintenance.cageCondition + 20);
+                    showAlert('🔒 Security cage inspected and secured', 'success');
+                    break;
+                case 'calibrate':
+                    gameState.maintenance.calibration = Math.min(100, gameState.maintenance.calibration + 25);
+                    showAlert('⚙️ Flow rate calibrated for optimal dosing', 'success');
+                    break;
+            }
+            
+            updateDisplay();
+        }
+
+        function checkWaterQuality() {
+            if (gameState.budget < 100) {
+                showAlert('⚠️ Water testing costs ₹100', 'warning');
+                return;
+            }
+            
+            gameState.budget -= 100;
+            
+            const testResults = {
+                chlorine: document.getElementById('chlorine-level').textContent,
+                ph: (7.0 + Math.random() * 0.8).toFixed(1),
+                turbidity: (0.2 + Math.random() * 0.8).toFixed(1) + ' NTU',
+                bacteria: gameState.chlorineLevel > 0.5 ? 'Not Detected' : 'Present'
+            };
+            
+            let message = `🧪 Water Test Results:\n`;
+            message += `• Chlorine: ${testResults.chlorine}\n`;
+            message += `• pH: ${testResults.ph}\n`;
+            message += `• Turbidity: ${testResults.turbidity}\n`;
+            message += `• Bacteria: ${testResults.bacteria}`;
+            
+            showAlert(message, testResults.bacteria === 'Not Detected' ? 'success' : 'danger');
+        }
+
+        function toggleMaintenance() {
+            const panel = document.getElementById('maintenance-panel');
+            panel.classList.toggle('active');
+        }
+
+        function advanceDay() {
+            gameState.day++;
+            
+            if (gameState.tablets > 0) {
+                gameState.tablets = Math.max(0, gameState.tablets - 1);
+            }
+            
+            if (gameState.tablets === 0) {
+                gameState.chlorineLevel = Math.max(0, gameState.chlorineLevel - 0.3);
+            } else {
+                let targetChlorine = 0.8;
+                if (gameState.maintenance.cleanliness < 50) targetChlorine *= 0.6;
+                if (gameState.maintenance.calibration < 70) targetChlorine *= 0.8;
+                
+                gameState.chlorineLevel += (targetChlorine - gameState.chlorineLevel) * 0.3;
+            }
+            
+            gameState.maintenance.cleanliness = Math.max(0, gameState.maintenance.cleanliness - 2);
+            gameState.maintenance.calibration = Math.max(0, gameState.maintenance.calibration - 1);
+            gameState.maintenance.cageCondition = Math.max(0, gameState.maintenance.cageCondition - 0.5);
+            
+            updateWaterQuality();
+            updateSatisfaction();
+            updateVillageFeedback();
+            
+            processRandomEvents();
+            
+            gameState.tankLevel = 60 + Math.random() * 30;
+            
+            updateDisplay();
+
+            if (gameState.satisfaction <= 20) {
+                showAlert('🚨 GAME OVER: Village satisfaction too low! Community has lost faith in the water system.', 'danger');
+            }
+
+            if (gameState.budget <= 0) {
+                showAlert('💰 GAME OVER: Out of budget! Cannot maintain water treatment operations.', 'danger');
+            }
+        }
+
+        function updateSatisfaction() {
+            let satisfactionChange = 0;
+            
+            if (gameState.waterQuality === 'Excellent') satisfactionChange += 2;
+            else if (gameState.waterQuality === 'Fair') satisfactionChange -= 1;
+            else if (gameState.waterQuality.includes('Poor')) satisfactionChange -= 5;
+            
+            const requiredDevice = gameState.pumpPower >= 7.5 ? 'Z' : 'T';
+            if (gameState.deviceType !== requiredDevice) {
+                if (gameState.pumpPower >= 7.5 && gameState.deviceType === 'T') {
+                    satisfactionChange -= 8;
+                } else {
+                    satisfactionChange -= 3;
+                }
+            }
+            
+            if (gameState.chlorineLevel < 0.3) satisfactionChange -= 8;
+            else if (gameState.chlorineLevel > 2.0) satisfactionChange -= 4;
+            
+            if (gameState.tablets >= 6) {
+                satisfactionChange -= (gameState.tablets - 5) * 3;
+                if (gameState.tablets >= 8) {
+                    satisfactionChange -= 10;
+                }
+            }
+            
+            gameState.satisfaction = Math.max(0, Math.min(100, gameState.satisfaction + satisfactionChange));
+        }
+
+        function updateVillageFeedback() {
+            let feedbackType;
+            
+            if (gameState.tablets >= 6) {
+                feedbackType = 'overChlorinated';
+            } else if (gameState.satisfaction >= 80) {
+                feedbackType = 'excellent';
+            } else if (gameState.satisfaction >= 60) {
+                feedbackType = 'good';
+            } else if (gameState.satisfaction >= 40) {
+                feedbackType = 'poor';
+            } else {
+                feedbackType = 'critical';
+            }
+            
+            const messages = feedbackMessages[feedbackType];
+            const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+            
+            document.getElementById('village-feedback').textContent = randomMessage;
+        }
+
+        function processRandomEvents() {
+            if (Math.random() < 0.15) {
+                const events = [
+                    { message: '🌧️ Heavy rains increased water turbidity', effect: () => gameState.satisfaction -= 5 },
+                    { message: '⚡ Power outage affected pump operation', effect: () => gameState.tankLevel -= 20 },
+                    { message: '🎉 Village festival - increased water demand', effect: () => gameState.tablets = Math.max(0, gameState.tablets - 1) },
+                    { message: '🦆 Animals damaged the cage - security compromised', effect: () => gameState.maintenance.cageCondition -= 30 },
+                    { message: '👨‍🔧 Operator performed excellent maintenance', effect: () => gameState.maintenance.cleanliness += 20 }
+                ];
+                
+                if (gameState.tablets >= 6) {
+                    events.push(
+                        { message: '😷 Village elder complains: "Water smells like hospital disinfectant!"', effect: () => gameState.satisfaction -= 10 },
+                        { message: '👶 Parents report children refusing to drink the water due to taste', effect: () => gameState.satisfaction -= 8 },
+                        { message: '🍵 Chai vendors complaining that tea tastes terrible with this water', effect: () => gameState.satisfaction -= 6 }
+                    );
+                }
+                
+                const event = events[Math.floor(Math.random() * events.length)];
+                event.effect();
+                showAlert(event.message, gameState.tablets >= 6 && event.message.includes('complain') ? 'danger' : 'warning');
+            }
+        }
+
+        function showAlert(message, type = 'info') {
+            const alertsDiv = document.getElementById('alerts');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.style.whiteSpace = 'pre-line';
+            alert.textContent = message;
+            alertsDiv.appendChild(alert);
+            
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.parentNode.removeChild(alert);
+                }
+            }, 5000);
+        }
+
+        function resetGame() {
+            gameState = {
+                day: 1,
+                tablets: 5,
+                chlorineLevel: 0.8,
+                waterQuality: 'Excellent',
+                satisfaction: 85,
+                budget: 5000,
+                tankLevel: 75,
+                pumpPower: 5.0,
+                flowRate: 850,
+                deviceType: 'T',
+                maintenance: {
+                    cleanliness: 80,
+                    calibration: 90,
+                    cageCondition: 95
+                },
+                issues: [],
+                villagerComplaints: 0
+            };
+            
+            document.getElementById('alerts').innerHTML = '';
+            document.getElementById('maintenance-panel').classList.remove('active');
+            updateDisplay();
+            updateVillageFeedback();
+        }
+
+        // Initialize game
+        updateDisplay();
+        updateVillageFeedback();
+    </script>
+</body>
+</html>
